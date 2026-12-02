@@ -6,6 +6,7 @@ results/*
 !results/zenodo_targets.csv
 !results/zenodo_anomalies.csv
 !results/zenodo_block_comparison.csv
+!results/students_in_rows.md
 figures/*
 !figures/.gitkeep
 

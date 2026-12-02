@@ -350,7 +350,7 @@ than to the vines **in the next row**. The study block in Flasco et al. 2025 (Me
 | Layout | 44 rows of 114–195 vines; 7,729 vines surveyed |
 | Spacing within a row | 1.2 m |
 | Spacing between rows | 2.1 m |
-| Simplified layout (our choice) | 44 × 176 rectangle, vine at $x = \text{pos} \times 1.2$, $y = \text{row} \times 2.1$ |
+| Layout in code (`src/vineyard/layout.py`) | Real row lengths, read off the CDFA 2018 vine map; vine at $x = \text{pos} \times 1.2$, $y = \text{row} \times 2.1$ |
 
 Each vine is a node. Edges connect nearby vines, weighted by a distance kernel:
 
@@ -360,9 +360,10 @@ $$
 
 $d$ is the distance in metres. Because a row neighbour is 1.2 m away and a cross-row neighbour 2.1 m,
 any decreasing kernel gives more weight to row neighbours, without a separate rule. A plain unweighted
-grid (every neighbour equal) would lose this, so it isn't used. The kernel form, $a$, $b$ and the cut-off
-are our modelling choices, to be fitted. Cutting off at about 6 vines matches the furthest lag at which
-Flasco et al. 2025 found significant aggregation.
+grid (every neighbour equal) would lose this, so it isn't used. The kernel form, $a$ and $b$
+are our modelling choices, to be fitted. The kernel is zero beyond 7.3 m, which covers three lags in every
+direction (the reach of aggregation in subsection D of Flasco et al. 2025) and six lags along a row, and is
+normalized to sum to 1. As in the school, 80% of within-block transmission is local and $p = 0.2$ is block-wide.
 
 The school model's pieces map across as follows:
 

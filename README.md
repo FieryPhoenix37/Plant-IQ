@@ -35,12 +35,18 @@ One command does everything:
 
 Options: `--school primary|secondary`, `--no-figures`. Data notes and results are in `PROJECT_PLAN.md`, Part 1A.
 
+## Part 2: vineyard layout
+
+```bash
+python -m vineyard.plots   # draws the block to figures/part2/layout.png
+```
+
 ## Layout
 
 ```
 data/          Zenodo downloads (gitignored)
 src/school/    Part 1: Zenodo figure targets + vendored SEIRS+ K-12 model (seirsplus_k12/)
-src/vineyard/  Parts 2-3, 5: grid/kernel, simulator, policies, economics, spatial stats
+src/vineyard/  Parts 2-3, 5: layout, kernel, simulator, policies, economics, spatial stats
 src/optimize/  Part 4: policy optimization
 notebooks/     figure generation
 results/       cached sim outputs (parquet)

@@ -30,7 +30,8 @@ project/
   src/
     school/             # Part 1B: seirsplus school replication
     vineyard/
-      grid.py           # geometry, kernel
+      layout.py         # geometry: rows, spacing, distances
+      grid.py           # transmission kernel
       sim.py            # vectorized stochastic simulator
       policies.py       # roguing / replanting policies (benchmarks + parametric)
       economics.py      # cost / NPV model
@@ -191,12 +192,19 @@ Already established:
 
 ### Geometry
 - Real vineyard: 2 ha, 44 rows of 114–195 vines (~7,729 vines), with 1.2 m spacing within rows and 2.1 m between rows.
-- Simplification: a 44 × 176 rectangle with coordinates `x = pos * 1.2`, `y = row * 2.1`.
+- Coordinates: `x = pos * 1.2`, `y = row * 2.1` (metres).
+- **Implemented in `src/vineyard/layout.py` with the real outline**, not a rectangle. Row lengths were read off the vine-level map in Fuchs's CDFA report of 25 March 2018 (Fig. 1a). They reproduce Flasco's 44 rows, 114–195 vines per row and 7,729 total exactly. Planted area: 1.95 ha.
+- The 44 × 176 rectangle (7,744 vines) remains as `VineyardConfig(layout="rectangle")`.
+- 7,729 appears to count planting positions rather than living vines (inferred: it equals the map's cell count, while the CDFA report surveyed 7,691 / 7,686 / 7,679 / 7,670 vines in 2014–2017). Missing vines are not modelled yet.
+- Assumed: all rows start on one straight line (the map is a left-aligned schematic). Unknown: compass bearing of the rows. The high-position end is the eastern edge, where the disease focus is.
 
 ### Transmission kernel
-- Don't use a plain `networkx.grid_2d_graph`. Use a distance-weighted kernel, truncated at about 6 vine lags:
+- Don't use a plain `networkx.grid_2d_graph`. Use a distance-weighted kernel, zero beyond `local_cutoff_m` = **7.3 m** and normalized to sum to 1:
   - exponential: `w(d) = exp(-d / alpha)`, or
   - power law: `w(d) = (1 + d/alpha)^(-b)`
+- **Local/global split (decided):** `p_global` = 0.2 of within-block transmission is well mixed over the block and 0.8 is local, as in the school model. The 0.2 is a COVID value with no vine source, so vary it in the sensitivity analysis.
+- **Why 7.3 m:** it covers 3 lags in every direction (diagonal 7.26 m), the extent of join-count aggregation in Flasco subsection D, and 6 lags along a row (7.2 m). The 6-lag extent (12.6 m across rows) was found only for strain 2 in the focus (E), which had 80% infection and probably began with infected planting material. Sensitivity cases: 4.84 m (2 lags in every direction, A–C) and 14.6 m (6 lags in every direction, E).
+- Caution: join-count lags measure clustering built up by 2023, not dispersal distance. Flasco's Methods also say join counts were excluded for D and E, although the Results report them.
 - The anisotropic spacing then naturally makes within-row spread stronger than across-row spread.
 - Calibration target: Flasco Fig. 3 (join counts) shows significant aggregation mostly at 1 lag, extending to 3–6 lags inside dense foci.
 
@@ -212,6 +220,26 @@ Already established:
 | I_sym | Symptomatic; visible in the October survey |
 | I_asym | Long-term asymptomatic infection |
 | R | **No recovery** (GRBV infection is permanent); reuse this state as "removed / empty position" |
+
+### First simulation: students in rows (decided and run 2026-12-01)
+- **Purpose:** test the row structure alone. Vines are treated as students, with the school model's spread parameters (`school/params.py`), because red blotch timing is very different from COVID.
+- **Local cutoff:** 7.3 m. 80% local, 20% global.
+- **Two starts:** (B) infected vines placed at random, about 4%; (D) the real 2014 map (CDFA report Fig. 1a). Both use the same number of vines.
+- **Map check so far** (automated color count vs reported): 2014 304/305, 2015 463/461, 2016 548/547, 2017 739/696. 2017 is unexplained, so it isn't used.
+- **Missing vines:** left out.
+- **Report file:** introduction (sources for the numbers, setup, every decision), then results, then an accuracy analysis.
+- **Also decided** (list each in the report's introduction):
+  - equal weight for every vine within 7.3 m, no distance fading;
+  - no recovery: infected vines stay infected (differs from the students);
+  - no outside introductions;
+  - no weekends and no self-isolation;
+  - starting vines begin latent (E);
+  - 1,000 runs per start, up to 150 days; Markdown report plus parquet; time a few runs first.
+- **Primary-school values only.** The report explains what R0 means in the COVID paper and here: with no recovery it only sets the daily infection rate.
+- **Accuracy analysis:** the spatial pattern against the real 2015 and 2016 maps at matched case counts (304 → 463 → 548 on the digitized map), with new vines placed at random as the benchmark.
+- **Made while coding:** no degree weighting δ; each vine's own contact count D_i; the pre-/a-/symptomatic states are merged.
+- **Run 2026-12-01** (`python -m vineyard.run_students --runs 1000`, 12 s). Report: `results/students_in_rows.md`. From the real 2014 map the model beats random placement on all 7 measures in the 2015 window, but too few new vines are in the east (44% vs 84%). Neither the cutoff nor the 20% global share explains this gap.
+- **Supersedes for this run only:** the annual time step and vine latency.
 
 ### Time step
 - Switch from days to an annual step, or a two-phase year:
