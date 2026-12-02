@@ -41,15 +41,90 @@ Options: `--school primary|secondary`, `--no-figures`. Data notes and results ar
 python -m vineyard.plots   # draws the block to figures/part2/layout.png
 ```
 
-## Layout
+---
+
+## Plant IQ Dashboard (branch: feature/plant-iq-dashboard)
+
+Interactive vineyard disease management app — simulation, intervention strategies, optimization, and comparison. **Research prototype: all economic parameters are hypothetical placeholders.**
+
+### Requirements
+
+| Tool | Version |
+|------|---------|
+| Python | ≥ 3.10 |
+| Node.js | ≥ 18 |
+| npm | ≥ 9 |
+
+### Quick start (two terminals)
+
+**Terminal 1 — Python backend:**
+```bash
+# From repo root
+pip install fastapi "uvicorn[standard]"
+python run_api.py
+# API running at http://localhost:8000
+# Interactive docs at http://localhost:8000/docs
+```
+
+**Terminal 2 — React frontend:**
+```bash
+cd frontend
+npm install
+npm run dev
+# Dashboard at http://localhost:5173
+```
+
+### Run the science tests
+
+```bash
+python -m pytest tests/ -v   # 86 tests, all should pass
+```
+
+### What's in the dashboard
+
+- **Vineyard map** — all 7,729 real vines from the Flasco block (Napa County), zoomable/pannable
+- **7 interventions** — P0 No Action through P6 Replanting, each with formula, symbol table, and worked example
+- **5 optimizers** — Manual, Grid Search, Greedy, Genetic, Bayesian (Optuna); incompatible combinations are disabled with an explanation
+- **Timeline** — step through each year to see infection spread, removals, and economics
+- **Comparison** — run 2–4 strategies and compare NPV, infection counts, and costs
+
+### Science caveats
+
+| Item | Status |
+|------|--------|
+| Vineyard geometry (44 rows, 7,729 vines) | ✅ Validated from Flasco 2025 / CDFA 2018 |
+| 2014–2016 historical disease map | ✅ Digitised from CDFA report |
+| GRBV transmission model | ⚠️ Proposed/unvalidated — hypothetical parameters |
+| Economic parameters | ⚠️ Hypothetical placeholders only |
+| Flasco Fig. 5 zonal presets (P4ii) | ⏳ Pending verification against original paper |
+
+### Layout (new files)
 
 ```
-data/          Zenodo downloads (gitignored)
-src/school/    Part 1: Zenodo figure targets + vendored SEIRS+ K-12 model (seirsplus_k12/)
-src/vineyard/  Parts 2-3, 5: layout, kernel, simulator, policies, economics, spatial stats
-src/optimize/  Part 4: policy optimization
-notebooks/     figure generation
-results/       cached sim outputs (parquet)
-figures/
-tests/
+src/vineyard/
+  sim.py          SEIRS stochastic simulator (annual-step, 7 vine states)
+  policies.py     P0–P6 intervention policies (metre-based geometry)
+  economics.py    NPV, annual cashflow, yield maturation
+  schemas.py      Shared typed data structures (Pydantic)
+  compatibility.py  Which optimizer works with which intervention, and why
+  formula_metadata.py  LaTeX formulas and plain-English descriptions
+src/optimize/
+  objective.py    Shared evaluate_policy() used by all optimizers
+  grid_search.py  Grid search over policy parameters
+  greedy.py       Marginal-NPV greedy vine/zone selection
+  risk_ranking.py  Transmission risk scoring
+  genetic.py      Genetic algorithm (tournament, crossover, mutation)
+  bayesian.py     Bayesian optimization (Optuna TPE)
+  runner.py       API-facing dispatcher
+src/api/
+  main.py         FastAPI app (13 endpoints, CORS for localhost:5173)
+  worker.py       Background thread pool for simulation/optimization jobs
+  job_store.py    Thread-safe in-memory job store
+  routes/         vineyard, interventions, jobs, comparisons
+frontend/
+  src/            React + TypeScript + Vite
+    components/   VineyardMap (Canvas), FormulaCard (KaTeX), TimelineControls, ...
+    pages/        Overview, Explore, Compare, Methods
+    api/          Axios client + TypeScript types mirroring Python schemas
+run_api.py        One-command backend start script
 ```
