@@ -224,7 +224,7 @@ Already established:
 ### First simulation: students in rows (decided and run 2026-12-01)
 - **Purpose:** test the row structure alone. Vines are treated as students, with the school model's spread parameters (`school/params.py`), because red blotch timing is very different from COVID.
 - **Local cutoff:** 7.3 m. 80% local, 20% global.
-- **Two starts:** (B) infected vines placed at random, about 4%; (D) the real 2014 map (CDFA report Fig. 1a). Both use the same number of vines.
+- **Two tests:** test A, infected vines placed at random, about 4%; test B, the real 2014 map (CDFA report Fig. 1a). Both use the same number of vines.
 - **Map check so far** (automated color count vs reported): 2014 304/305, 2015 463/461, 2016 548/547, 2017 739/696. 2017 is unexplained, so it isn't used.
 - **Missing vines:** left out.
 - **Report file:** introduction (sources for the numbers, setup, every decision), then results, then an accuracy analysis.

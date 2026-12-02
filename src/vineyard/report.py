@@ -12,7 +12,7 @@ from school.params import PRIMARY
 from .config import VineyardConfig
 from .layout import VineyardLayout
 
-START_LABEL = {"B": "B: random vines", "D": "D: real 2014 map"}
+START_LABEL = {"A": "Test A: random vines", "B": "Test B: real 2014 map"}
 MEASURES = {
     "dist_mean_m": "Mean distance from new vine to nearest earlier one (m)",
     "dist_median_m": "Median of the same distance (m)",
@@ -88,9 +88,14 @@ Each susceptible vine *i* becomes latent at the rate
 D_i is the number of vines within the cutoff. A latent vine becomes infectious after its latent period. Each
 vine's daily rate beta is its own R0 divided by its own infectious period, as in the school. Steps of 0.1 day.
 
-Two starting patterns, both with {totals[0]} latent vines on day 0:
-- **B:** vines chosen at random, differently in each run.
-- **D:** the vines mapped as diseased in 2014, which include the dense eastern patch (the disease focus).
+### The two tests
+Both tests use the same block and spread rules and start with {totals[0]} latent vines on day 0. They differ only in
+which vines start infected:
+- **Test A: random vines.** The starting vines are chosen at random across the whole block, differently in each
+  run. This shows how the disease spreads along rows when it has no starting pattern.
+- **Test B: real 2014 map.** The starting vines are the ones mapped as diseased in 2014 (CDFA 2018 Fig. 1a),
+  including the dense eastern patch (the disease focus). Every run starts from the same vines. This tests whether
+  the spread rules turn the real 2014 pattern into something like the real 2015 and 2016 maps.
 
 ### Decisions
 1. Primary-school students only (secondary not run).
@@ -102,7 +107,7 @@ Two starting patterns, both with {totals[0]} latent vines on day 0:
 6. **No weekends and no self-isolation.** The school had both, so spread here is faster than in the school runs.
 7. Starting vines are latent, like the school's seed case.
 8. Missing vines left out: every mapped position is planted.
-9. The starting pattern is the same size in B and D, using the digitized count rather than the reported 305.
+9. The starting pattern is the same size in tests A and B, using the digitized count rather than the reported 305.
 10. Accuracy is judged at matched case counts, because COVID days and vine years cannot be matched.
 11. *Made while coding:* the school's degree weighting (delta) is dropped, since contacts are unweighted. D_i is
     each vine's own contact count, as in the school, so edge vines are not under-exposed.
@@ -136,12 +141,12 @@ def _results(layout, runs: pl.DataFrame, curves: pl.DataFrame, n_days: int) -> s
 Cells show the median (5th-95th percentile) over runs. "Infected" includes latent vines.
 
 ### Speed: days until a share of the block is infected
-{_table(["Start", *(c.removeprefix("days_to_") for c in milestones), "Final % infected"], speed)}
+{_table(["Test", *(c.removeprefix("days_to_") for c in milestones), "Final % infected"], speed)}
 
 ### Growth: mean % of the block infected, by day
-{_table(["Start", *map(str, days)], growth)}
+{_table(["Test", *map(str, days)], growth)}
 
-With no recovery the final share separates B and D little; compare speed and pattern.
+With no recovery the final share separates tests A and B little; compare speed and pattern.
 """
 
 
@@ -182,13 +187,13 @@ real earlier vines and new vines placed anywhere healthy. If the model is no clo
 {(chr(10) * 2).join(parts)}
 
 ### Score
-{_table(["Start", "Window", "Real value inside 90% of runs", "Median closer to real than random placement"], summary)}
+{_table(["Test", "Window", "Real value inside 90% of runs", "Median closer to real than random placement"], summary)}
 
 The measures overlap (several describe clustering), so the scores count correlated checks, not independent ones.
-**The benchmark is only fair to D in the 2015 window.** Both then start from the real 2014 vines. In the 2016 window the
+**The benchmark is only fair to test B in the 2015 window.** Both then start from the real 2014 vines. In the 2016 window the
 benchmark starts from the real 2015 vines while the runs use their own simulated ones, so the cumulative measures
-(adjacent pairs, dispersion) favour the benchmark. B starts elsewhere, so its comparisons mainly show how much the
-starting pattern matters. In B the distance to the nearest earlier vine is small simply because the starting vines
+(adjacent pairs, dispersion) favour the benchmark. Test A starts elsewhere, so its comparisons mainly show how much the
+starting pattern matters. In test A the distance to the nearest earlier vine is small simply because the starting vines
 are spread all over the block, so "inside" on that measure is not evidence of realistic spread.
 
 ### Diagnostic: why are new vines less concentrated in the east than on the map?
@@ -224,7 +229,7 @@ Expected share of the first new infections in the east:
 def write_report(path: Path, layout: VineyardLayout, cfg: VineyardConfig, runs: pl.DataFrame, curves: pl.DataFrame,
                  observed: dict[int, dict], benchmark: pl.DataFrame, totals: list[int], diag: dict, *, days: float,
                  seconds: float, version: str, today: str) -> None:
-    n_runs = runs.filter(pl.col("start") == "D").height
+    n_runs = runs.filter(pl.col("start") == "B").height
     path.write_text("\n".join([
         _introduction(layout, cfg, totals, n_runs, days, seconds, version, today),
         _results(layout, runs, curves, int(days)),

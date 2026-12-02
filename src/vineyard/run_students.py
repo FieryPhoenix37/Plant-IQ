@@ -30,7 +30,7 @@ from .students import neighbor_matrix, new_vines, random_start, simulate
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "students_in_rows"
-STARTS = ("B", "D")  # random | observed 2014 map
+STARTS = ("A", "B")  # test A: random vines | test B: observed 2014 map
 WINDOWS = (2015, 2016)
 MILESTONES = (0.10, 0.25, 0.50, 0.90)
 
@@ -43,7 +43,7 @@ def totals(year: np.ndarray) -> list[int]:
 def one_run(layout: VineyardLayout, neighbors, year: np.ndarray, start_kind: str, run: int, days: float) -> dict:
     rng = np.random.default_rng([STARTS.index(start_kind), run])
     n0, *targets = totals(year)
-    start = year == 2014 if start_kind == "D" else random_start(layout.n_vines, n0, rng)
+    start = year == 2014 if start_kind == "B" else random_start(layout.n_vines, n0, rng)
     infected = simulate(neighbors, start, rng, days=days)
     out = {"start": start_kind, "run": run, "n_final": int(np.isfinite(infected).sum())}
     ordered = np.sort(infected)

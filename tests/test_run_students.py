@@ -22,6 +22,6 @@ def test_pipeline_on_toy_block(tmp_path):
     runs = pl.read_parquet(tmp_path / "students_in_rows_runs.parquet")
     assert runs.height == 8 and runs["start"].n_unique() == 2
     days = pl.read_parquet(tmp_path / "students_in_rows_days.parquet")
-    d0 = np.array(days.filter(pl.col("start") == "D")["infection_day"][0])
+    d0 = np.array(days.filter(pl.col("start") == "B")["infection_day"][0])
     assert np.array_equal(d0 == 0, year == 2014)
     print(text)

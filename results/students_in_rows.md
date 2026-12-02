@@ -1,7 +1,7 @@
 # Students in rows: first vineyard simulation
 
-Generated 2026-12-01 by `python -m vineyard.run_students`, code version cc61afd + uncommitted changes. 1000 runs per starting
-pattern, 10 s of computing.
+Generated 2026-12-02 by `python -m vineyard.run_students`, code version dab3a28 + uncommitted changes. 1000 runs per starting
+pattern, 30 s of computing.
 
 ## 1. Introduction
 
@@ -39,9 +39,14 @@ Each susceptible vine *i* becomes latent at the rate
 D_i is the number of vines within the cutoff. A latent vine becomes infectious after its latent period. Each
 vine's daily rate beta is its own R0 divided by its own infectious period, as in the school. Steps of 0.1 day.
 
-Two starting patterns, both with 304 latent vines on day 0:
-- **B:** vines chosen at random, differently in each run.
-- **D:** the vines mapped as diseased in 2014, which include the dense eastern patch (the disease focus).
+### The two tests
+Both tests use the same block and spread rules and start with 304 latent vines on day 0. They differ only in
+which vines start infected:
+- **Test A: random vines.** The starting vines are chosen at random across the whole block, differently in each
+  run. This shows how the disease spreads along rows when it has no starting pattern.
+- **Test B: real 2014 map.** The starting vines are the ones mapped as diseased in 2014 (CDFA 2018 Fig. 1a),
+  including the dense eastern patch (the disease focus). Every run starts from the same vines. This tests whether
+  the spread rules turn the real 2014 pattern into something like the real 2015 and 2016 maps.
 
 ### Decisions
 1. Primary-school students only (secondary not run).
@@ -53,7 +58,7 @@ Two starting patterns, both with 304 latent vines on day 0:
 6. **No weekends and no self-isolation.** The school had both, so spread here is faster than in the school runs.
 7. Starting vines are latent, like the school's seed case.
 8. Missing vines left out: every mapped position is planted.
-9. The starting pattern is the same size in B and D, using the digitized count rather than the reported 305.
+9. The starting pattern is the same size in tests A and B, using the digitized count rather than the reported 305.
 10. Accuracy is judged at matched case counts, because COVID days and vine years cannot be matched.
 11. *Made while coding:* the school's degree weighting (delta) is dropped, since contacts are unweighted. D_i is
     each vine's own contact count, as in the school, so edge vines are not under-exposed.
@@ -77,18 +82,18 @@ Two starting patterns, both with 304 latent vines on day 0:
 Cells show the median (5th-95th percentile) over runs. "Infected" includes latent vines.
 
 ### Speed: days until a share of the block is infected
-| Start | 10% | 25% | 50% | 90% | Final % infected |
+| Test | 10% | 25% | 50% | 90% | Final % infected |
 | --- | --- | --- | --- | --- | --- |
-| B: random vines | 11.2 (10.2-12.4) | 21.4 (19.8-23.2) | 31.6 (29.7-33.7) | 50.4 (48.1-53.0) | 100.0 (100.0-100.0) |
-| D: real 2014 map | 13.1 (11.8-14.6) | 24.6 (22.8-26.7) | 35.6 (33.5-37.9) | 54.7 (52.1-57.6) | 100.0 (100.0-100.0) |
+| Test A: random vines | 11.2 (10.2-12.4) | 21.4 (19.8-23.2) | 31.6 (29.7-33.7) | 50.4 (48.1-53.0) | 100.0 (100.0-100.0) |
+| Test B: real 2014 map | 13.1 (11.8-14.6) | 24.6 (22.8-26.7) | 35.6 (33.5-37.9) | 54.7 (52.1-57.6) | 100.0 (100.0-100.0) |
 
 ### Growth: mean % of the block infected, by day
-| Start | 0 | 5 | 10 | 15 | 20 | 30 | 40 | 50 | 60 | 80 | 100 | 125 | 150 |
+| Test | 0 | 5 | 10 | 15 | 20 | 30 | 40 | 50 | 60 | 80 | 100 | 125 | 150 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B: random vines | 3.9 | 5.3 | 8.9 | 14.4 | 22.4 | 45.6 | 71.8 | 89.4 | 96.8 | 99.7 | 100.0 | 100.0 | 100.0 |
-| D: real 2014 map | 3.9 | 5.0 | 7.7 | 11.8 | 17.7 | 36.2 | 61.5 | 83.3 | 94.5 | 99.6 | 100.0 | 100.0 | 100.0 |
+| Test A: random vines | 3.9 | 5.3 | 8.9 | 14.4 | 22.4 | 45.6 | 71.8 | 89.4 | 96.8 | 99.7 | 100.0 | 100.0 | 100.0 |
+| Test B: real 2014 map | 3.9 | 5.0 | 7.7 | 11.8 | 17.7 | 36.2 | 61.5 | 83.3 | 94.5 | 99.6 | 100.0 | 100.0 | 100.0 |
 
-With no recovery the final share separates B and D little; compare speed and pattern.
+With no recovery the final share separates tests A and B little; compare speed and pattern.
 
 ## 3. Accuracy analysis
 
@@ -99,7 +104,7 @@ is **inside** if it lies between the 5th and 95th percentile of the runs. The la
 real earlier vines and new vines placed anywhere healthy. If the model is no closer than that, its spread rules add nothing.
 
 ### 304 to 463 infected vines, compared with the 2015 map
-| Measure | Real 2015 | B: random vines | D: real 2014 map | New vines at random |
+| Measure | Real 2015 | Test A: random vines | Test B: real 2014 map | New vines at random |
 | --- | --- | --- | --- | --- |
 | Mean distance from new vine to nearest earlier one (m) | 3.70 | 3.62 (3.39-3.87), inside | 4.44 (3.93-5.03), OUTSIDE | 7.59 (6.91-8.31) |
 | Median of the same distance (m) | 2.42 | 3.19 (3.19-4.17), OUTSIDE | 3.19 (2.42-4.17), OUTSIDE | 6.36 (5.53-7.20) |
@@ -110,7 +115,7 @@ real earlier vines and new vines placed anywhere healthy. If the model is no clo
 | Index of dispersion, 2x2 quadrats | 1.96 | 1.05 (1.00-1.11), OUTSIDE | 1.78 (1.71-1.87), OUTSIDE | 1.58 (1.54-1.61) |
 
 ### 463 to 548 infected vines, compared with the 2016 map
-| Measure | Real 2016 | B: random vines | D: real 2014 map | New vines at random |
+| Measure | Real 2016 | Test A: random vines | Test B: real 2014 map | New vines at random |
 | --- | --- | --- | --- | --- |
 | Mean distance from new vine to nearest earlier one (m) | 3.04 | 2.99 (2.75-3.28), inside | 3.42 (2.99-3.89), inside | 6.41 (5.61-7.25) |
 | Median of the same distance (m) | 2.40 | 2.42 (2.40-3.19), inside | 2.42 (2.40-3.19), inside | 5.24 (4.37-6.36) |
@@ -121,18 +126,18 @@ real earlier vines and new vines placed anywhere healthy. If the model is no clo
 | Index of dispersion, 2x2 quadrats | 2.00 | 1.08 (1.03-1.15), OUTSIDE | 1.75 (1.67-1.84), OUTSIDE | 1.80 (1.78-1.83) |
 
 ### Score
-| Start | Window | Real value inside 90% of runs | Median closer to real than random placement |
+| Test | Window | Real value inside 90% of runs | Median closer to real than random placement |
 | --- | --- | --- | --- |
-| B: random vines | 2015 | 1 of 7 | 4 of 7 |
-| B: random vines | 2016 | 2 of 7 | 4 of 7 |
-| D: real 2014 map | 2015 | 0 of 7 | 7 of 7 |
-| D: real 2014 map | 2016 | 2 of 7 | 4 of 7 |
+| Test A: random vines | 2015 | 1 of 7 | 4 of 7 |
+| Test A: random vines | 2016 | 2 of 7 | 4 of 7 |
+| Test B: real 2014 map | 2015 | 0 of 7 | 7 of 7 |
+| Test B: real 2014 map | 2016 | 2 of 7 | 4 of 7 |
 
 The measures overlap (several describe clustering), so the scores count correlated checks, not independent ones.
-**The benchmark is only fair to D in the 2015 window.** Both then start from the real 2014 vines. In the 2016 window the
+**The benchmark is only fair to test B in the 2015 window.** Both then start from the real 2014 vines. In the 2016 window the
 benchmark starts from the real 2015 vines while the runs use their own simulated ones, so the cumulative measures
-(adjacent pairs, dispersion) favour the benchmark. B starts elsewhere, so its comparisons mainly show how much the
-starting pattern matters. In B the distance to the nearest earlier vine is small simply because the starting vines
+(adjacent pairs, dispersion) favour the benchmark. Test A starts elsewhere, so its comparisons mainly show how much the
+starting pattern matters. In test A the distance to the nearest earlier vine is small simply because the starting vines
 are spread all over the block, so "inside" on that measure is not evidence of realistic spread.
 
 ### Diagnostic: why are new vines less concentrated in the east than on the map?
