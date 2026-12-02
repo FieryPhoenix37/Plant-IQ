@@ -1,0 +1,34 @@
+.container { max-width: 1400px; }
+
+.body {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.configPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resultsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mapWrapper {
+  height: 420px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .body { grid-template-columns: 1fr; }
+}

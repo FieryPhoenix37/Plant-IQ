@@ -18,11 +18,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Part 1B: school model replication on public SEIRS+ v1.0
-school = ["seirsplus==1.0.9"]
 # Parts 3-4: sensitivity analysis and policy optimization
 optimize = ["SALib", "optuna", "cma"]
 dev = ["pytest", "ruff", "jupyterlab"]
+# Part 5: REST API server
+api = ["fastapi>=0.111.0", "uvicorn[standard]>=0.29.0", "pydantic>=2.0"]
 
 [build-system]
 requires = ["setuptools>=61"]
@@ -31,8 +31,12 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+vineyard = ["data/*.csv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["src/school/seirsplus_k12"]  # vendored upstream code, kept close to original

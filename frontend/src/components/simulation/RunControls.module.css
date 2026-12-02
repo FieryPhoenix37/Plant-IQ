@@ -1,0 +1,14 @@
+.container { margin-bottom: 16px; }
+.title { margin-bottom: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; }
+.advancedToggle {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 4px 0;
+  margin-bottom: 8px;
+}
+.advanced { padding: 12px; background: var(--color-bg); border-radius: 6px; margin-bottom: 12px; }
+.actions { display: flex; gap: 8px; }

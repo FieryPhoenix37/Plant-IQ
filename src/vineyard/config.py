@@ -5,9 +5,10 @@ from dataclasses import dataclass
 
 @dataclass
 class VineyardConfig:
-    # Geometry (Flasco et al. 2025 block, simplified to a rectangle)
-    n_rows: int = 44
-    vines_per_row: int = 176
+    # Geometry (Flasco et al. 2025 block, see layout.py)
+    layout: str = "flasco"  # "flasco" (real row lengths) | "rectangle" (n_rows x vines_per_row)
+    n_rows: int = 44  # rectangle only
+    vines_per_row: int = 176  # rectangle only; 44 x 176 = 7,744, close to the real 7,729
     within_row_spacing_m: float = 1.2
     between_row_spacing_m: float = 2.1
 
@@ -16,7 +17,10 @@ class VineyardConfig:
     kernel: str = "exponential"  # "exponential" | "power"
     alpha: float = 1.0  # kernel scale (m)
     kernel_power: float = 2.0  # b for the power-law kernel
-    kernel_max_lag: int = 6  # truncate at ~6 vine lags
+    # Local reach: 3 lags in every direction (7.26 m on the diagonal), the extent of join-count aggregation in
+    # Flasco subsection D; also 6 lags along a row (7.2 m). Aggregation is a proxy for spread distance.
+    local_cutoff_m: float = 7.3
+    p_global: float = 0.2  # share of within-block transmission that is well mixed; carried over from the school
     influx_rate: float = 0.0  # background inoculum from outside the block
     latency_years_mean: float = 2.0  # symptom latency, 1-3+ yr
 
