@@ -1,0 +1,46 @@
+.container { margin-bottom: 16px; }
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.statusDot[data-status="running"] { background: #ff9800; animation: pulse 1s infinite; }
+.statusDot[data-status="queued"] { background: #90caf9; }
+.statusDot[data-status="done"] { background: var(--color-primary); }
+.statusDot[data-status="failed"] { background: var(--color-error); }
+.statusDot[data-status="cancelled"] { background: var(--color-text-muted); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.status { font-weight: 500; font-size: 14px; }
+.pct { font-size: 13px; color: var(--color-text-muted); }
+
+.bar {
+  height: 6px;
+  background: var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.fill[data-status="running"] { background: #ff9800; }
+.fill[data-status="done"] { background: var(--color-primary); }
+.fill[data-status="failed"] { background: var(--color-error); }
+
+.message { color: var(--color-text-muted); margin-top: 6px; }

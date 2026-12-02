@@ -1,0 +1,33 @@
+.container { max-width: 1400px; }
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+}
+
+.mapWrapper {
+  height: 520px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.sidePanel {
+  overflow-y: auto;
+  max-height: 520px;
+}
+
+@media (max-width: 900px) {
+  .body { grid-template-columns: 1fr; }
+  .mapWrapper { height: 380px; }
+  .sidePanel { max-height: unset; }
+}

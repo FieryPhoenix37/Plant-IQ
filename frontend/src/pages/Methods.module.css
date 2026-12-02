@@ -1,0 +1,50 @@
+.container { max-width: 900px; }
+
+.section {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section h2 { margin-bottom: 12px; }
+.section p { font-size: 14px; line-height: 1.7; margin-bottom: 10px; }
+
+.formulaBox {
+  padding: 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  margin: 12px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.stateTable { border-collapse: collapse; width: 100%; margin-top: 8px; }
+.symbolTable { border-collapse: collapse; width: 100%; }
+
+.interventionGrid, .optGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.intCard, .optCard {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.provenanceTable { border-collapse: collapse; width: 100%; }
+
+.list {
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.list li { color: var(--color-text); }
+
+@media (max-width: 700px) {
+  .interventionGrid, .optGrid { grid-template-columns: 1fr; }
+}

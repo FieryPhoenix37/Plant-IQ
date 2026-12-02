@@ -626,3 +626,96 @@ def make_initial_state(layout: VineyardLayout, observed: np.ndarray, start_year:
     diseased = (observed > 0) & (observed <= start_year)
     state[diseased] = I_SYM
     return state
+
+
+# ---------------------------------------------------------------------------
+# API-facing wrapper (called by src/api/worker.py)
+# ---------------------------------------------------------------------------
+
+def run_simulation_multi(
+    policy_config: "PolicyConfig",
+    sim_config: "SimConfig",
+    econ_config_dict: dict,
+    n_runs: int,
+    seed: int,
+    vineyard_id: str,
+    job_id: str,
+    progress_cb,
+    cancel_cb,
+) -> "SimResult":
+    """High-level wrapper used by the FastAPI worker.
+
+    Builds the layout from the vineyard_id, sets up the initial state from the
+    historical disease map, runs simulate_many, and assembles a SimResult.
+    """
+    from vineyard.config import VineyardConfig
+    from vineyard.economics import EconomicsConfig, compute_npv_with_uncertainty
+    from vineyard.layout import build_layout
+    from vineyard.observed import observed_year
+    from vineyard.policies import get_policy_fn
+    from vineyard.schemas import SimResult
+
+    cfg = VineyardConfig()
+    layout = build_layout(cfg)
+    obs = observed_year(layout)
+    initial_state = make_initial_state(layout, obs)
+
+    econ_cfg = EconomicsConfig(**econ_config_dict) if econ_config_dict else EconomicsConfig()
+    policy_fn = get_policy_fn(str(policy_config.intervention))
+
+    def _policy(observations, layout, state, budget, year, cfg, rng, true_state=None, removal_years=None):
+        return policy_fn(
+            observations=observations, layout=layout, state=state,
+            budget=budget, year=year, cfg=cfg, rng=rng,
+            true_state=true_state, removal_years=removal_years, econ_cfg=econ_cfg,
+        )
+
+    all_snapshots, summaries = simulate_many(
+        layout=layout,
+        initial_state=initial_state,
+        policy_fn=_policy,
+        policy_cfg=policy_config,
+        sim_cfg=sim_config,
+        econ_cfg=econ_cfg,
+        n_runs=n_runs,
+        base_seed=seed,
+    )
+
+    if cancel_cb():
+        raise RuntimeError("Job cancelled.")
+
+    import numpy as _np
+    npvs = _np.array([s.total_npv for s in summaries])
+    ever_inf = _np.array([s.final_ever_infected for s in summaries])
+    removed = _np.array([s.final_removed for s in summaries])
+    timeline = average_snapshots(all_snapshots)
+
+    import hashlib, json as _json
+    cfg_hash = hashlib.sha256(
+        _json.dumps(policy_config.model_dump(), sort_keys=True).encode()
+    ).hexdigest()[:16]
+
+    progress_cb(1.0, "Simulation complete.")
+    return SimResult(
+        job_id=job_id,
+        policy_config=policy_config,
+        sim_config=sim_config,
+        economics_config=econ_cfg,
+        vineyard=vineyard_id,
+        n_runs=n_runs,
+        mean_npv=float(npvs.mean()),
+        p5_npv=float(_np.percentile(npvs, 5)),
+        p95_npv=float(_np.percentile(npvs, 95)),
+        mean_ever_infected=float(ever_inf.mean()),
+        p5_ever_infected=float(_np.percentile(ever_inf, 5)),
+        p95_ever_infected=float(_np.percentile(ever_inf, 95)),
+        mean_total_removed=float(removed.mean()),
+        timeline=timeline,
+        run_summaries=summaries,
+        calibration_note=(
+            "Simulation uses HYPOTHETICAL/unvalidated parameters. "
+            "Not a validated GRBV forecast."
+        ),
+        model_version="0.1.0",
+        config_hash=cfg_hash,
+    )

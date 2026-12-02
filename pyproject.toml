@@ -21,6 +21,8 @@ dependencies = [
 # Parts 3-4: sensitivity analysis and policy optimization
 optimize = ["SALib", "optuna", "cma"]
 dev = ["pytest", "ruff", "jupyterlab"]
+# Part 5: REST API server
+api = ["fastapi>=0.111.0", "uvicorn[standard]>=0.29.0", "pydantic>=2.0"]
 
 [build-system]
 requires = ["setuptools>=61"]
